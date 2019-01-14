@@ -45,3 +45,61 @@ int select(int nfds, fd_set *readfds, fd_set *writefds,fd_set *exceptfds, struct
     - exceptfds 将所有关注"是否发生异常" 的文件描述符注册到fd_set型变量，并传递其地址值
     - timeout   调用select 后为防止陷入无限阻塞的状态，传递超时(time-out)信息
     - 返回值    发生错误时返回-1，超时返回0。因发生的事件返回时，返回事件的文件描述符.
+
+#### 设置监视范围
+参数-nfds,
+
+#### 设置超时时间
+```
+struct timeval{
+    long tv_sec;    //seconds
+    long tv_usec;   //microseconds
+}
+```
+### 3.调用select
+> 调用demo
+```
+#include <sys/select.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+
+#define BUF_SIZE 1024
+int main()
+{
+    fd_set reads , temps;
+    struct timeval timeout;
+
+    int result , str_len;
+    char buf[BUF_SIZE];
+
+    FD_ZERO(&reads);
+    FD_SET(0 , &reads);
+
+    while(1){
+        temps = reads;
+        timeout.tv_sec = 5;
+        timeout.tv_usec = 0;
+
+        result = select(1 , &reads , NULL , NULL , &timeout); 
+        if(result == -1){
+            puts("select() error!");
+            break;
+
+        }
+        else if(result == 0){
+            puts("time-out !");
+
+        }
+        else{
+            if(FD_ISSET(0 , &temps))
+            {
+                str_len = read(0 , buf , BUF_SIZE);
+                buf[str_len] = 0;
+                printf("message from console: %s" , buf);
+            }
+        }
+    }
+    return 0;
+}
+```
